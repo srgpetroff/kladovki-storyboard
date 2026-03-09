@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кладовки — Прототип</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin:0; background:#f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.app { max-width:390px; margin:0 auto; position:relative; overflow:hidden; height:100dvh; background:#fff; }
+.screen { position:absolute; top:0; left:0; width:100%; height:100%; overflow-y:auto; overflow-x:hidden; background:#fff; display:none; z-index:1; padding-bottom: 80px; }
+.screen.active { display:flex; flex-direction:column; z-index:2; }
+.screen.slide-in-right { display:flex; flex-direction:column; animation: slideInRight 0.3s ease forwards; z-index:3; }
+.screen.slide-out-left { display:flex; flex-direction:column; animation: slideOutLeft 0.3s ease forwards; z-index:1; }
+.screen.slide-in-left { display:flex; flex-direction:column; animation: slideInLeft 0.3s ease forwards; z-index:3; }
+.screen.slide-out-right { display:flex; flex-direction:column; animation: slideOutRight 0.3s ease forwards; z-index:1; }
+.screen.no-tabs { padding-bottom: 0; }
+@keyframes slideInRight { from{transform:translateX(100%)} to{transform:translateX(0)} }
+@keyframes slideOutLeft { from{transform:translateX(0)} to{transform:translateX(-30%)} }
+@keyframes slideInLeft { from{transform:translateX(-100%)} to{transform:translateX(0)} }
+@keyframes slideOutRight { from{transform:translateX(0)} to{transform:translateX(30%)} }
+@keyframes fadeIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.4)} 50%{box-shadow:0 0 0 20px rgba(34,197,94,0)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes checkmark { 0%{stroke-dashoffset:50} 100%{stroke-dashoffset:0} }
+@keyframes dotPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.tab-bar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); max-width:390px; width:100%; background:#fff; border-top:1px solid #e5e7eb; z-index:100; padding-bottom: env(safe-area-inset-bottom); }
+.otp-box { width:56px; height:56px; text-align:center; font-size:24px; font-weight:700; border:2px solid #d1d5db; border-radius:12px; outline:none; }
+.otp-box:focus { border-color:#2563EB; box-shadow:0 0 0 3px rgba(37,99,235,0.1); }
+.chip { padding:6px 16px; border-radius:20px; font-size:14px; border:1px solid #e5e7eb; background:#fff; cursor:pointer; white-space:nowrap; }
+.chip.active { background:#2563EB; color:#fff; border-color:#2563EB; }
+.period-card { border:2px solid #e5e7eb; border-radius:16px; padding:16px; cursor:pointer; transition:all 0.15s; }
+.period-card.selected { border-color:#2563EB; background:#eff6ff; }
+.faq-answer { max-height:0; overflow:hidden; transition:max-height 0.3s ease; }
+.faq-answer.open { max-height:300px; }
+.door-btn { width:140px; height:140px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.3s; }
+.door-btn.pulse-green { animation: pulse 1.5s infinite; }
+.notif-dot { width:8px; height:8px; background:#ef4444; border-radius:50%; position:absolute; top:0; right:0; }
+.scroll-x { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.scroll-x::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ==================== SCREEN 1: WELCOME ==================== -->
+<section class="screen no-tabs active" id="screen-welcome">
+  <div class="flex flex-col items-center justify-center min-h-screen px-6 text-center bg-white">
+    <div class="mb-8">
+      <div class="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-900">Кладовки</h1>
+    </div>
+    <p class="text-lg text-gray-600 mb-10">Безопасное хранение вещей<br>от 990 &#8381;/мес</p>
+    <div class="w-full space-y-4 mb-10 text-left">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div><p class="font-semibold text-gray-900">Круглосуточный доступ</p><p class="text-sm text-gray-500">24/7 через приложение</p></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <div><p class="font-semibold text-gray-900">Персональный код замка</p><p class="text-sm text-gray-500">Задайте свой код, он сохранится в приложении</p></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div><p class="font-semibold text-gray-900">Гибкие сроки аренды</p><p class="text-sm text-gray-500">От 1 до 12 месяцев</p></div>
+      </div>
+    </div>
+    <button onclick="go('login')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base active:bg-blue-700 transition">Начать</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 2: LOGIN ==================== -->
+<section class="screen no-tabs" id="screen-login">
+  <div class="flex flex-col min-h-screen px-6 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-4">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Вход</h1>
+    <p class="text-gray-500 mb-8">Введите номер телефона для входа</p>
+    <label class="text-sm font-medium text-gray-700 mb-2">Номер телефона</label>
+    <div class="flex items-center h-12 border-2 border-gray-200 rounded-xl px-4 mb-6 focus-within:border-blue-600 transition">
+      <span class="text-gray-500 mr-2 font-medium">+7</span>
+      <input type="tel" id="phone-input" class="flex-1 outline-none text-base font-medium" placeholder="(900) 123-45-67" maxlength="15" oninput="formatPhone(this)">
+    </div>
+    <button onclick="go('otp')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base active:bg-blue-700 transition">Продолжить</button>
+    <p class="text-xs text-gray-400 text-center mt-4">Нажимая &laquo;Продолжить&raquo;, вы принимаете<br>условия использования</p>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 3: OTP ==================== -->
+<section class="screen no-tabs" id="screen-otp">
+  <div class="flex flex-col min-h-screen px-6 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-4">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Подтверждение</h1>
+    <p class="text-gray-500 mb-8">Код отправлен на +7 (900) 123-45-67</p>
+    <div class="flex justify-center gap-3 mb-6">
+      <input type="tel" maxlength="1" class="otp-box" data-otp="0" oninput="otpInput(this,0)" onkeydown="otpKey(event,0)">
+      <input type="tel" maxlength="1" class="otp-box" data-otp="1" oninput="otpInput(this,1)" onkeydown="otpKey(event,1)">
+      <input type="tel" maxlength="1" class="otp-box" data-otp="2" oninput="otpInput(this,2)" onkeydown="otpKey(event,2)">
+      <input type="tel" maxlength="1" class="otp-box" data-otp="3" oninput="otpInput(this,3)" onkeydown="otpKey(event,3)">
+    </div>
+    <p class="text-center text-sm text-gray-400" id="otp-timer">Отправить повторно через <span id="otp-countdown">60</span>с</p>
+    <p class="text-center text-sm text-blue-600 font-medium cursor-pointer hidden" id="otp-resend" onclick="startOtpTimer()">Отправить повторно</p>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 4: ONBOARDING ==================== -->
+<section class="screen no-tabs" id="screen-onboarding">
+  <div class="flex flex-col min-h-screen px-6 pt-8">
+    <div class="flex-1 flex flex-col items-center justify-center text-center">
+      <div id="onb-slide-0" class="onb-slide">
+        <div class="text-6xl mb-6">&#128230;</div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">Выберите ячейку</h2>
+        <p class="text-gray-500">Подберите подходящий размер в нашем каталоге</p>
+      </div>
+      <div id="onb-slide-1" class="onb-slide hidden">
+        <div class="text-6xl mb-6">&#128179;</div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">Оплатите онлайн</h2>
+        <p class="text-gray-500">Предоплата от 1 до 12 месяцев со скидкой</p>
+      </div>
+      <div id="onb-slide-2" class="onb-slide hidden">
+        <div class="text-6xl mb-6">&#128682;</div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">Откройте дверь</h2>
+        <p class="text-gray-500">Используйте приложение для доступа в хранилище</p>
+      </div>
+    </div>
+    <div class="flex justify-center gap-2 mb-6" id="onb-dots">
+      <div class="w-2.5 h-2.5 rounded-full bg-blue-600"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-gray-300"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-gray-300"></div>
+    </div>
+    <button onclick="nextOnboarding()" id="onb-next-btn" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-3">Далее</button>
+    <button onclick="go('catalog')" class="w-full h-12 text-gray-500 font-medium text-sm mb-6">Пропустить</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 5: CATALOG ==================== -->
+<section class="screen" id="screen-catalog">
+  <div class="px-4 pt-4 pb-4">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold text-gray-900">Каталог ячеек</h1>
+      <div class="w-10 h-10 flex items-center justify-center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+    </div>
+    <div class="flex gap-2 mb-4 scroll-x">
+      <button class="chip active" onclick="filterCatalog('all',this)">Все</button>
+      <button class="chip" onclick="filterCatalog('S',this)">S (1 м&#178;)</button>
+      <button class="chip" onclick="filterCatalog('M',this)">M (2 м&#178;)</button>
+      <button class="chip" onclick="filterCatalog('L',this)">L (4 м&#178;)</button>
+      <button class="chip" onclick="filterCatalog('XL',this)">XL (6+ м&#178;)</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3" id="catalog-grid">
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 6: UNIT DETAIL CATALOG ==================== -->
+<section class="screen" id="screen-unit-detail-catalog">
+  <div class="px-4 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div id="udc-illustration" class="w-full h-48 rounded-2xl mb-4 flex items-center justify-center text-white text-3xl font-bold"></div>
+    <div class="flex items-center gap-3 mb-4">
+      <h1 class="text-2xl font-bold text-gray-900" id="udc-id"></h1>
+      <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full" id="udc-badge">Свободна</span>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-4 space-y-3 mb-4" id="udc-info"></div>
+    <p class="text-gray-500 text-sm mb-6" id="udc-desc"></p>
+    <button onclick="selectCatalogUnit()" id="udc-rent-btn" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-4">Арендовать</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 7: SELECT PERIOD ==================== -->
+<section class="screen" id="screen-select-period">
+  <div class="px-4 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-xl font-bold text-gray-900 mb-2">Выберите срок аренды</h1>
+    <p class="text-sm text-gray-500 mb-4" id="sp-unit-info"></p>
+    <div class="space-y-3 mb-6" id="sp-periods"></div>
+    <div class="bg-gray-50 rounded-xl p-4 mb-4">
+      <p class="text-sm text-gray-500">Итого</p>
+      <p class="text-2xl font-bold text-gray-900" id="sp-total"></p>
+    </div>
+    <button onclick="go('checkout')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-4">Перейти к оплате</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 8: CHECKOUT ==================== -->
+<section class="screen" id="screen-checkout">
+  <div class="px-4 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-xl font-bold text-gray-900 mb-4">Оплата</h1>
+    <div class="bg-gray-50 rounded-xl p-4 mb-4 space-y-2" id="co-summary">
+      <div class="flex justify-between"><span class="text-gray-500">Ячейка</span><span class="font-medium" id="co-unit">A-015, S, 1 м&#178;</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Период</span><span class="font-medium" id="co-period">6 месяцев</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Начало</span><span class="font-medium">10 марта 2026</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Окончание</span><span class="font-medium" id="co-end">10 сентября 2026</span></div>
+      <div class="border-t pt-2 mt-2 flex justify-between"><span class="font-semibold">Итого</span><span class="font-bold text-lg" id="co-total">5 346 &#8381;</span></div>
+    </div>
+    <div class="mb-4">
+      <p class="font-semibold text-gray-900 mb-3">Способ оплаты</p>
+      <div class="border-2 border-blue-600 rounded-xl p-3 flex items-center gap-3 mb-3">
+        <div class="w-10 h-7 bg-blue-100 rounded flex items-center justify-center">
+          <svg width="20" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <span class="font-medium">Банковская карта</span>
+        <div class="ml-auto w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>
+      <input type="text" placeholder="Номер карты" class="w-full h-11 border border-gray-200 rounded-xl px-4 mb-2 outline-none focus:border-blue-600 text-sm" maxlength="19">
+      <div class="flex gap-2">
+        <input type="text" placeholder="MM/YY" class="flex-1 h-11 border border-gray-200 rounded-xl px-4 outline-none focus:border-blue-600 text-sm" maxlength="5">
+        <input type="text" placeholder="CVV" class="w-20 h-11 border border-gray-200 rounded-xl px-4 outline-none focus:border-blue-600 text-sm" maxlength="3">
+      </div>
+    </div>
+    <div class="flex gap-2 mb-6">
+      <input type="text" placeholder="Промокод" class="flex-1 h-11 border border-gray-200 rounded-xl px-4 outline-none focus:border-blue-600 text-sm">
+      <button class="h-11 px-4 border border-blue-600 text-blue-600 rounded-xl text-sm font-medium">Применить</button>
+    </div>
+    <button onclick="go('payment-success')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-2" id="co-pay-btn">Оплатить 5 346 &#8381;</button>
+    <p class="text-xs text-gray-400 text-center mb-4">Безопасная оплата через YooKassa</p>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 9: PAYMENT SUCCESS ==================== -->
+<section class="screen no-tabs" id="screen-payment-success">
+  <div class="flex flex-col items-center justify-center min-h-screen px-6 text-center">
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6" style="animation: fadeIn 0.5s ease">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" style="stroke-dasharray:50;animation:checkmark 0.6s ease 0.3s forwards;stroke-dashoffset:50"/></svg>
+    </div>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Оплата прошла!</h1>
+    <p class="text-gray-500 mb-6" id="ps-subtitle">Ячейка A-015 закреплена за вами</p>
+    <div class="bg-gray-50 rounded-xl p-4 w-full space-y-2 mb-8 text-left">
+      <div class="flex justify-between"><span class="text-gray-500">Номер ячейки</span><span class="font-medium" id="ps-unit">A-015</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Зона</span><span class="font-medium" id="ps-zone">A, 1 этаж</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Оплачено до</span><span class="font-medium" id="ps-until">10 сентября 2026</span></div>
+    </div>
+    <button onclick="go('set-lock-code')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-3">Задать код замка</button>
+    <p class="text-xs text-gray-400 mb-3 text-center">Код сохранится в приложении — вы всегда сможете его посмотреть</p>
+    <button onclick="go('dashboard')" class="text-gray-500 text-sm font-medium">Позже</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 10: SET LOCK CODE ==================== -->
+<section class="screen no-tabs" id="screen-set-lock-code">
+  <div class="flex flex-col min-h-screen px-6 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-4">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Код замка</h1>
+    <div class="flex justify-center my-6">
+      <div class="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+      </div>
+    </div>
+    <p class="text-gray-600 text-center mb-6">Придумайте 4-значный код для замка ячейки <span class="font-bold" id="slc-unit">A-015</span></p>
+    <label class="text-sm font-medium text-gray-700 mb-2 text-center">Введите код</label>
+    <div class="flex justify-center gap-3 mb-4">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,0,'lock1')" onkeydown="lockKey(event,0,'lock1')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,1,'lock1')" onkeydown="lockKey(event,1,'lock1')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,2,'lock1')" onkeydown="lockKey(event,2,'lock1')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,3,'lock1')" onkeydown="lockKey(event,3,'lock1')">
+    </div>
+    <label class="text-sm font-medium text-gray-700 mb-2 text-center">Повторите код</label>
+    <div class="flex justify-center gap-3 mb-6">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,0,'lock2')" onkeydown="lockKey(event,0,'lock2')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,1,'lock2')" onkeydown="lockKey(event,1,'lock2')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,2,'lock2')" onkeydown="lockKey(event,2,'lock2')">
+      <input type="tel" maxlength="1" class="otp-box" oninput="lockInput(this,3,'lock2')" onkeydown="lockKey(event,3,'lock2')">
+    </div>
+    <div class="bg-blue-50 rounded-xl p-4 mb-4 text-sm text-blue-800 space-y-2">
+      <p>&#8226; При первом визите установите этот код на навесном замке ячейки</p>
+      <p>&#8226; Замок находится на двери вашей ячейки</p>
+      <p>&#8226; Код сохранится в приложении — вы всегда сможете его посмотреть</p>
+    </div>
+    <button onclick="go('dashboard')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-3">Сохранить код</button>
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 mb-4">
+      <span class="font-semibold">Забыли код?</span> Если вы потеряете доступ к приложению и не сможете вспомнить код — администратор вскроет замок за 500 ₽.
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 11: DASHBOARD ==================== -->
+<section class="screen" id="screen-dashboard">
+  <div class="px-4 pt-4">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold text-gray-900">Привет, Алексей &#128075;</h1>
+      <button onclick="go('notifications')" class="w-10 h-10 flex items-center justify-center relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </button>
+    </div>
+
+    <!-- Door card -->
+    <div onclick="go('door-access')" class="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5 mb-4 cursor-pointer active:scale-[0.98] transition">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M14 9l2 2-2 2"/></svg>
+        </div>
+        <div>
+          <p class="text-white font-bold text-lg">Открыть дверь</p>
+          <p class="text-blue-200 text-sm">Bluetooth &middot; нажмите для доступа</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- My units -->
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-bold text-gray-900">Мои ячейки</h2>
+      <button onclick="go('my-units')" class="text-blue-600 text-sm font-medium">Все &rarr;</button>
+    </div>
+    <div class="scroll-x mb-4">
+      <div onclick="goUnitDetail('A-015')" class="shrink-0 w-64 bg-white border border-gray-100 rounded-xl p-4 shadow-sm cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-gray-900">A-015</span>
+          <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-full">Оплачено</span>
+        </div>
+        <p class="text-sm text-gray-500">S &middot; 1 м&#178;</p>
+        <p class="text-sm text-gray-500">до 10.09.2026</p>
+      </div>
+      <div onclick="goUnitDetail('B-042')" class="shrink-0 w-64 bg-white border border-gray-100 rounded-xl p-4 shadow-sm cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-gray-900">B-042</span>
+          <span class="px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full">Истекает</span>
+        </div>
+        <p class="text-sm text-gray-500">M &middot; 2 м&#178;</p>
+        <p class="text-sm text-gray-500">до 15.04.2026</p>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <button onclick="go('catalog')" class="bg-gray-50 rounded-xl p-3 text-center">
+        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </div>
+        <p class="text-xs font-medium text-gray-700">Каталог</p>
+      </button>
+      <button onclick="go('payment-history')" class="bg-gray-50 rounded-xl p-3 text-center">
+        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <p class="text-xs font-medium text-gray-700">Платежи</p>
+      </button>
+      <button onclick="go('support')" class="bg-gray-50 rounded-xl p-3 text-center">
+        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <p class="text-xs font-medium text-gray-700">Поддержка</p>
+      </button>
+    </div>
+
+    <!-- Warning banner -->
+    <div onclick="goUnitDetail('B-042')" class="bg-orange-50 border border-orange-200 rounded-xl p-4 cursor-pointer mb-4">
+      <p class="text-sm text-orange-800"><span class="font-semibold">Аренда B-042 истекает через 5 дней.</span> <span class="text-orange-600 font-medium">Продлить &rarr;</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 12: MY UNITS ==================== -->
+<section class="screen" id="screen-my-units">
+  <div class="px-4 pt-4">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold text-gray-900">Мои ячейки</h1>
+    </div>
+    <button onclick="go('catalog')" class="w-full h-11 border-2 border-dashed border-blue-300 text-blue-600 font-medium rounded-xl mb-4">+ Добавить ячейку</button>
+    <div class="space-y-3">
+      <div onclick="goUnitDetail('A-015')" class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-lg font-bold text-gray-900">A-015</span>
+          <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">Активна</span>
+        </div>
+        <p class="text-sm text-gray-500 mb-1">S &middot; 1 м&#178; &middot; Зона A</p>
+        <p class="text-sm text-gray-600">Оплачено до 10.09.2026</p>
+      </div>
+      <div onclick="goUnitDetail('B-042')" class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-lg font-bold text-gray-900">B-042</span>
+          <span class="px-3 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full">Истекает</span>
+        </div>
+        <p class="text-sm text-gray-500 mb-1">M &middot; 2 м&#178; &middot; Зона B</p>
+        <p class="text-sm text-gray-600">Оплачено до 15.04.2026</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 13: UNIT DETAIL (MY) ==================== -->
+<section class="screen" id="screen-unit-detail">
+  <div class="px-4 pt-4" id="ud-content">
+  </div>
+</section>
+
+<!-- ==================== SCREEN 14: DOOR ACCESS ==================== -->
+<section class="screen" id="screen-door-access">
+  <div class="flex flex-col items-center justify-center min-h-screen px-6 text-center" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)">
+    <button onclick="back()" class="absolute top-4 left-4 w-10 h-10 flex items-center justify-center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <p class="text-white/80 text-sm mb-8 font-medium">Доступ в хранилище</p>
+    <div id="door-btn-wrap">
+      <div class="door-btn bg-white/20 border-4 border-white/40 mb-6 mx-auto" id="door-main-btn" onclick="openDoor()">
+        <svg id="door-lock-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <svg id="door-unlock-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v1"/></svg>
+      </div>
+    </div>
+    <p class="text-white text-lg font-bold mb-1" id="door-status">Нажмите для открытия</p>
+    <p class="text-white/60 text-sm" id="door-substatus"></p>
+    <p class="text-white/40 text-xs mt-auto mb-8">Доступ 24/7 &middot; Адрес: ул. Складская, 15</p>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 15: EXTEND RENTAL ==================== -->
+<section class="screen" id="screen-extend-rental">
+  <div class="px-4 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-xl font-bold text-gray-900 mb-2">Продление аренды</h1>
+    <div class="bg-gray-50 rounded-xl p-3 mb-4">
+      <p class="text-sm text-gray-600" id="er-current"></p>
+    </div>
+    <div class="space-y-3 mb-4" id="er-periods"></div>
+    <div class="bg-gray-50 rounded-xl p-4 mb-2">
+      <p class="text-sm text-gray-500">Итого</p>
+      <p class="text-2xl font-bold text-gray-900" id="er-total">5 346 &#8381;</p>
+    </div>
+    <p class="text-sm text-gray-500 mb-4" id="er-new-date"></p>
+    <button onclick="go('payment-success')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-4">Оплатить продление</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 16: CHANGE UNIT ==================== -->
+<section class="screen" id="screen-change-unit">
+  <div class="px-4 pt-4">
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="text-xl font-bold text-gray-900 mb-4">Смена ячейки</h1>
+    <div class="bg-gray-50 rounded-xl p-4 mb-2 text-center">
+      <p class="text-sm text-gray-500">Текущая ячейка</p>
+      <p class="font-bold text-gray-900" id="cu-current">A-015 &middot; S &middot; 1 м&#178;</p>
+    </div>
+    <div class="flex justify-center my-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+    </div>
+    <p class="text-sm font-medium text-gray-700 mb-3">Выберите новую ячейку:</p>
+    <div class="space-y-2 mb-4">
+      <div onclick="selectNewUnit('C-008','L','4 м\u00b2',2990)" class="border border-gray-200 rounded-xl p-3 cursor-pointer hover:border-blue-600 flex justify-between items-center">
+        <div><p class="font-medium">C-008</p><p class="text-sm text-gray-500">L &middot; 4 м&#178; &middot; Зона C</p></div>
+        <p class="font-semibold text-gray-900">2 990 &#8381;/мес</p>
+      </div>
+      <div onclick="selectNewUnit('D-003','XL','6 м\u00b2',4490)" class="border border-gray-200 rounded-xl p-3 cursor-pointer hover:border-blue-600 flex justify-between items-center">
+        <div><p class="font-medium">D-003</p><p class="text-sm text-gray-500">XL &middot; 6 м&#178; &middot; Зона D</p></div>
+        <p class="font-semibold text-gray-900">4 490 &#8381;/мес</p>
+      </div>
+      <div onclick="selectNewUnit('A-022','S','1 м\u00b2',990)" class="border border-gray-200 rounded-xl p-3 cursor-pointer hover:border-blue-600 flex justify-between items-center">
+        <div><p class="font-medium">A-022</p><p class="text-sm text-gray-500">S &middot; 1 м&#178; &middot; Зона A</p></div>
+        <p class="font-semibold text-gray-900">990 &#8381;/мес</p>
+      </div>
+    </div>
+    <div id="cu-comparison" class="hidden">
+      <div class="bg-gray-50 rounded-xl p-4 space-y-2 mb-4">
+        <div class="flex justify-between"><span class="text-gray-500">Было</span><span class="font-medium" id="cu-old"></span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Стало</span><span class="font-medium" id="cu-new"></span></div>
+        <div class="border-t pt-2"><div class="flex justify-between"><span class="font-semibold">Доплата</span><span class="font-bold text-blue-600" id="cu-diff"></span></div></div>
+      </div>
+      <button onclick="go('payment-success')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl text-base mb-4">Подтвердить смену</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 17: ADD UNIT ==================== -->
+<section class="screen" id="screen-add-unit">
+  <div class="px-4 pt-4 pb-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Добавить ячейку</h1>
+    </div>
+    <div class="grid grid-cols-2 gap-3" id="add-unit-grid"></div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 18: PAYMENT HISTORY ==================== -->
+<section class="screen" id="screen-payment-history">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">История платежей</h1>
+    </div>
+    <div class="mb-4">
+      <p class="text-sm font-semibold text-gray-500 mb-2">Март 2026</p>
+      <div class="space-y-2">
+        <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
+          <div class="flex justify-between items-start">
+            <div><p class="font-medium text-gray-900 text-sm">Аренда A-015 (6 мес)</p><p class="text-xs text-gray-400">10.03.2026</p></div>
+            <div class="text-right"><p class="font-bold text-gray-900">5 346 &#8381;</p><span class="text-xs text-green-600 font-medium">Оплачено</span></div>
+          </div>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
+          <div class="flex justify-between items-start">
+            <div><p class="font-medium text-gray-900 text-sm">Аренда B-042 (1 мес)</p><p class="text-xs text-gray-400">10.03.2026</p></div>
+            <div class="text-right"><p class="font-bold text-gray-900">1 790 &#8381;</p><span class="text-xs text-green-600 font-medium">Оплачено</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-4">
+      <p class="text-sm font-semibold text-gray-500 mb-2">Февраль 2026</p>
+      <div class="space-y-2">
+        <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
+          <div class="flex justify-between items-start">
+            <div><p class="font-medium text-gray-900 text-sm">Аренда B-042 (1 мес)</p><p class="text-xs text-gray-400">15.02.2026</p></div>
+            <div class="text-right"><p class="font-bold text-gray-900">1 790 &#8381;</p><span class="text-xs text-green-600 font-medium">Оплачено</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 19: PAYMENT METHODS ==================== -->
+<section class="screen" id="screen-payment-methods">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Способы оплаты</h1>
+    </div>
+    <div class="space-y-3 mb-4">
+      <div class="border border-gray-200 rounded-xl p-4 flex items-center gap-3">
+        <div class="w-12 h-8 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-bold">VISA</div>
+        <div class="flex-1">
+          <p class="font-medium text-gray-900">Visa &bull;&bull;&bull;&bull; 4242</p>
+          <p class="text-xs text-gray-400">Основная</p>
+        </div>
+        <button class="text-red-500 text-sm">Удалить</button>
+      </div>
+    </div>
+    <button class="w-full h-12 border-2 border-dashed border-blue-300 text-blue-600 font-medium rounded-xl mb-4">+ Добавить карту</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 20: NOTIFICATIONS ==================== -->
+<section class="screen" id="screen-notifications">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Уведомления</h1>
+    </div>
+    <div class="space-y-3">
+      <div class="bg-orange-50 border border-orange-100 rounded-xl p-4 relative">
+        <div class="w-2 h-2 bg-blue-600 rounded-full absolute top-4 right-4"></div>
+        <p class="text-sm text-gray-500">Сегодня</p>
+        <p class="font-medium text-gray-900 mt-1">Аренда B-042 истекает через 5 дней</p>
+        <button onclick="goUnitDetail('B-042')" class="text-blue-600 text-sm font-medium mt-2">Продлить</button>
+      </div>
+      <div class="bg-white border border-gray-100 rounded-xl p-4">
+        <p class="text-sm text-gray-500">10 марта</p>
+        <p class="font-medium text-gray-900 mt-1">Оплата получена: 5 346 &#8381; за ячейку A-015</p>
+      </div>
+      <div class="bg-white border border-gray-100 rounded-xl p-4">
+        <p class="text-sm text-gray-500">10 марта</p>
+        <p class="font-medium text-gray-900 mt-1">Код замка A-015 установлен</p>
+      </div>
+      <div class="bg-white border border-gray-100 rounded-xl p-4">
+        <p class="text-sm text-gray-500">10 марта</p>
+        <p class="font-medium text-gray-900 mt-1">Ячейка A-015 закреплена за вами</p>
+      </div>
+      <div class="bg-white border border-gray-100 rounded-xl p-4">
+        <p class="text-sm text-gray-500">9 марта</p>
+        <p class="font-medium text-gray-900 mt-1">Дверь хранилища открыта</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 21: SUPPORT ==================== -->
+<section class="screen" id="screen-support">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Поддержка</h1>
+    </div>
+    <p class="font-semibold text-gray-900 mb-3">Частые вопросы</p>
+    <div class="space-y-2 mb-6">
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full text-left p-4 flex justify-between items-center">
+          <span class="font-medium text-sm">Как открыть дверь хранилища?</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer"><p class="px-4 pb-4 text-sm text-gray-500">Нажмите кнопку &laquo;Открыть дверь&raquo; на главном экране. Приложение подключится к замку по Bluetooth и откроет дверь автоматически. Доступ возможен только при наличии активной аренды.</p></div>
+      </div>
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full text-left p-4 flex justify-between items-center">
+          <span class="font-medium text-sm">Забыл код замка ячейки</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer"><p class="px-4 pb-4 text-sm text-gray-500">Код замка сохранён в вашем приложении — откройте карточку ячейки и нажмите «Показать код». Если вы потеряли доступ к приложению и не помните код, обратитесь к администратору. Вскрытие замка — 500 ₽.</p></div>
+      </div>
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full text-left p-4 flex justify-between items-center">
+          <span class="font-medium text-sm">Как продлить аренду?</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer"><p class="px-4 pb-4 text-sm text-gray-500">Откройте карточку ячейки в разделе &laquo;Мои ячейки&raquo; и нажмите &laquo;Продлить аренду&raquo;. Выберите срок и оплатите онлайн.</p></div>
+      </div>
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full text-left p-4 flex justify-between items-center">
+          <span class="font-medium text-sm">Как сменить ячейку?</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer"><p class="px-4 pb-4 text-sm text-gray-500">В карточке ячейки нажмите &laquo;Сменить ячейку&raquo;. Выберите новую ячейку и оплатите разницу (или получите возврат при переходе на меньшую).</p></div>
+      </div>
+      <div class="border border-gray-200 rounded-xl overflow-hidden">
+        <button onclick="toggleFaq(this)" class="w-full text-left p-4 flex justify-between items-center">
+          <span class="font-medium text-sm">Как получить возврат?</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" class="shrink-0 transition-transform"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer"><p class="px-4 pb-4 text-sm text-gray-500">При досрочном расторжении аренды возврат производится за неиспользованные полные месяцы. Обратитесь в поддержку для оформления.</p></div>
+      </div>
+    </div>
+    <div class="border-t border-gray-200 pt-4 mb-4">
+      <p class="font-semibold text-gray-900 mb-3">Написать нам</p>
+      <textarea class="w-full h-24 border border-gray-200 rounded-xl p-3 outline-none focus:border-blue-600 text-sm resize-none" placeholder="Опишите проблему..."></textarea>
+      <button class="w-full h-11 bg-blue-600 text-white font-medium rounded-xl text-sm mt-2">Отправить</button>
+    </div>
+    <div class="space-y-2 mb-6 text-sm text-gray-600">
+      <p>&#128222; +7 (800) 123-45-67</p>
+      <p>&#128231; support@kladovki.ru</p>
+      <p>&#9200; Пн-Пт 9:00-18:00</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 22: PROFILE ==================== -->
+<section class="screen" id="screen-profile">
+  <div class="px-4 pt-4">
+    <h1 class="text-xl font-bold text-gray-900 mb-6">Профиль</h1>
+    <div class="flex items-center gap-4 mb-6">
+      <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white text-xl font-bold">АИ</div>
+      <div>
+        <p class="font-bold text-gray-900 text-lg">Алексей Иванов</p>
+        <p class="text-sm text-gray-500">+7 (900) 123-45-67</p>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label class="text-sm font-medium text-gray-700">Email</label>
+      <input type="email" value="alexey@mail.ru" class="w-full h-11 border border-gray-200 rounded-xl px-4 mt-1 outline-none focus:border-blue-600 text-sm">
+    </div>
+    <div class="space-y-1 mb-6">
+      <button onclick="go('payment-methods')" class="w-full flex items-center justify-between p-4 rounded-xl hover:bg-gray-50">
+        <span class="font-medium text-gray-900">Способы оплаты</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button onclick="go('notifications')" class="w-full flex items-center justify-between p-4 rounded-xl hover:bg-gray-50">
+        <span class="font-medium text-gray-900">Уведомления</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button onclick="go('support')" class="w-full flex items-center justify-between p-4 rounded-xl hover:bg-gray-50">
+        <span class="font-medium text-gray-900">Поддержка</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="w-full flex items-center justify-between p-4 rounded-xl hover:bg-gray-50">
+        <span class="font-medium text-gray-900">О сервисе</span>
+        <span class="text-sm text-gray-400">v1.0.0</span>
+      </button>
+    </div>
+    <button onclick="go('welcome')" class="w-full text-red-500 font-medium p-3 text-center">Выйти</button>
+    <button class="w-full text-red-400 text-sm p-2 text-center mb-4">Удалить аккаунт</button>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 23: ADMIN DASHBOARD ==================== -->
+<section class="screen no-tabs" id="screen-admin-dashboard">
+  <div class="px-4 pt-4">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold text-gray-900">Администратор</h1>
+      <button onclick="go('dashboard')" class="text-blue-600 text-sm font-medium">Клиент &rarr;</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3 mb-6">
+      <div class="bg-blue-50 rounded-xl p-4"><p class="text-2xl font-bold text-blue-700">122</p><p class="text-xs text-gray-500">Всего ячеек</p></div>
+      <div class="bg-green-50 rounded-xl p-4"><p class="text-2xl font-bold text-green-700">87 <span class="text-sm">(71%)</span></p><p class="text-xs text-gray-500">Занято</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-bold text-gray-700">28</p><p class="text-xs text-gray-500">Свободно</p></div>
+      <div class="bg-red-50 rounded-xl p-4"><p class="text-2xl font-bold text-red-600">7</p><p class="text-xs text-gray-500">Просрочки</p></div>
+      <div class="bg-emerald-50 rounded-xl p-4"><p class="text-2xl font-bold text-emerald-700">187 400 &#8381;</p><p class="text-xs text-gray-500">Доход/мес</p></div>
+      <div class="bg-yellow-50 rounded-xl p-4"><p class="text-2xl font-bold text-yellow-700">4</p><p class="text-xs text-gray-500">На обслуживании</p></div>
+      <div class="bg-orange-50 rounded-xl p-4"><p class="text-2xl font-bold text-orange-600">3</p><p class="text-xs text-gray-500">Заблокировано</p></div>
+      <div class="bg-purple-50 rounded-xl p-4"><p class="text-2xl font-bold text-purple-700">5</p><p class="text-xs text-gray-500">Ожидают выезда</p></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="go('admin-units')" class="h-12 bg-blue-600 text-white font-medium rounded-xl">Ячейки</button>
+      <button onclick="go('admin-user')" class="h-12 border border-blue-600 text-blue-600 font-medium rounded-xl">Клиенты</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 24: ADMIN UNITS ==================== -->
+<section class="screen no-tabs" id="screen-admin-units">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Управление ячейками</h1>
+    </div>
+    <div class="flex gap-2 mb-4 scroll-x">
+      <button class="chip active">Все</button>
+      <button class="chip">Заняты</button>
+      <button class="chip">Свободны</button>
+      <button class="chip">Просрочки</button>
+    </div>
+    <div class="space-y-2">
+      <div onclick="go('admin-user')" class="border border-gray-200 rounded-xl p-3 flex justify-between items-center cursor-pointer">
+        <div><p class="font-medium">A-015 &middot; S</p><p class="text-sm text-gray-500">Иванов А.</p></div>
+        <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-full">Активна</span>
+      </div>
+      <div onclick="go('admin-user')" class="border border-gray-200 rounded-xl p-3 flex justify-between items-center cursor-pointer">
+        <div><p class="font-medium">B-042 &middot; M</p><p class="text-sm text-gray-500">Иванов А.</p></div>
+        <span class="px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full">Истекает</span>
+      </div>
+      <div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center">
+        <div><p class="font-medium">C-008 &middot; L</p><p class="text-sm text-gray-500">--</p></div>
+        <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">Свободна</span>
+      </div>
+      <div onclick="go('admin-user')" class="border border-gray-200 rounded-xl p-3 flex justify-between items-center cursor-pointer">
+        <div><p class="font-medium">D-003 &middot; XL</p><p class="text-sm text-gray-500">Петрова М.</p></div>
+        <span class="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-semibold rounded-full">Просрочка</span>
+      </div>
+      <div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center">
+        <div><p class="font-medium">A-022 &middot; S</p><p class="text-sm text-gray-500">--</p></div>
+        <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">Свободна</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 25: ADMIN USER ==================== -->
+<section class="screen no-tabs" id="screen-admin-user">
+  <div class="px-4 pt-4">
+    <div class="flex items-center gap-3 mb-4">
+      <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="text-xl font-bold text-gray-900">Клиент</h1>
+    </div>
+    <div class="flex items-center gap-4 mb-4">
+      <div class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg">АИ</div>
+      <div>
+        <p class="font-bold text-gray-900">Алексей Иванов</p>
+        <p class="text-sm text-gray-500">+7 (900) 123-45-67</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <span class="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full">Доступ активен</span>
+    </div>
+    <p class="font-semibold text-gray-900 mb-2">Аренды</p>
+    <div class="space-y-2 mb-6">
+      <div class="border border-gray-200 rounded-xl p-3">
+        <div class="flex justify-between"><span class="font-medium">A-015 &middot; S &middot; 1 м&#178;</span><span class="text-green-600 text-sm font-medium">Активна</span></div>
+        <p class="text-sm text-gray-500">до 10.09.2026</p>
+      </div>
+      <div class="border border-gray-200 rounded-xl p-3">
+        <div class="flex justify-between"><span class="font-medium">B-042 &middot; M &middot; 2 м&#178;</span><span class="text-orange-600 text-sm font-medium">Истекает</span></div>
+        <p class="text-sm text-gray-500">до 15.04.2026</p>
+      </div>
+    </div>
+    <div class="space-y-2">
+      <button class="w-full h-12 bg-red-600 text-white font-medium rounded-xl">Заблокировать доступ</button>
+      <button class="w-full h-12 border border-gray-300 text-gray-700 font-medium rounded-xl">Разблокировать доступ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB BAR ==================== -->
+<nav class="tab-bar" id="tab-bar" style="display:none">
+  <div class="flex items-center justify-around h-16">
+    <button onclick="goTab('dashboard')" class="flex flex-col items-center gap-1 tab-item" data-tab="dashboard">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="text-xs">Главная</span>
+    </button>
+    <button onclick="goTab('catalog')" class="flex flex-col items-center gap-1 tab-item" data-tab="catalog">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span class="text-xs">Каталог</span>
+    </button>
+    <button onclick="goTab('door-access')" class="flex flex-col items-center gap-0.5 tab-item relative -mt-4" data-tab="door-access">
+      <div class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-lg">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <span class="text-xs">Дверь</span>
+    </button>
+    <button onclick="goTab('profile')" class="flex flex-col items-center gap-1 tab-item" data-tab="profile">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="text-xs">Профиль</span>
+    </button>
+  </div>
+</nav>
+
+</div><!-- /app -->
+
+<script>
+// ===== MOCK DATA =====
+const user = { name: 'Алексей', surname: 'Иванов', phone: '+7 (900) 123-45-67', email: 'alexey@mail.ru' };
+const myUnits = [
+  { id: 'A-015', zone: 'A', floor: 1, size: 'S', area: '1 м\u00b2', height: '2.5 м', price: 990, status: 'active', paidUntil: '10.09.2026', daysLeft: 184, lockCode: '4829', desc: 'Идеально для сезонных вещей, чемоданов, коробок' },
+  { id: 'B-042', zone: 'B', floor: 2, size: 'M', area: '2 м\u00b2', height: '2.5 м', price: 1790, status: 'expiring', paidUntil: '15.04.2026', daysLeft: 36, lockCode: '7163', desc: 'Подойдёт для мебели, бытовой техники, велосипедов' },
+];
+const catalogUnits = [
+  { id: 'A-015', zone: 'A', floor:1, size:'S', area:'1 м\u00b2', price:990, available:true, color:'#3b82f6', desc:'Идеально для сезонных вещей, чемоданов, коробок', height:'2.5 м' },
+  { id: 'A-022', zone: 'A', floor:1, size:'S', area:'1 м\u00b2', price:990, available:true, color:'#3b82f6', desc:'Компактная ячейка для небольших вещей', height:'2.5 м' },
+  { id: 'B-042', zone: 'B', floor:2, size:'M', area:'2 м\u00b2', price:1790, available:false, color:'#8b5cf6', desc:'Подойдёт для мебели и бытовой техники', height:'2.5 м' },
+  { id: 'B-019', zone: 'B', floor:2, size:'M', area:'2 м\u00b2', price:1790, available:true, color:'#8b5cf6', desc:'Просторная ячейка среднего размера', height:'2.5 м' },
+  { id: 'C-008', zone: 'C', floor:1, size:'L', area:'4 м\u00b2', price:2990, available:true, color:'#f59e0b', desc:'Для крупногабаритных вещей и мебели', height:'3 м' },
+  { id: 'C-011', zone: 'C', floor:1, size:'L', area:'4 м\u00b2', price:2990, available:false, color:'#f59e0b', desc:'Большая ячейка с высоким потолком', height:'3 м' },
+  { id: 'D-003', zone: 'D', floor:1, size:'XL', area:'6 м\u00b2', price:4490, available:true, color:'#ef4444', desc:'Максимальный объём для хранения всего', height:'3 м' },
+  { id: 'D-007', zone: 'D', floor:1, size:'XL', area:'6 м\u00b2', price:4490, available:true, color:'#ef4444', desc:'Идеально при переезде или ремонте', height:'3 м' },
+];
+let selectedCatalogUnit = null;
+let selectedPeriod = 6;
+let currentDetailUnit = null;
+
+// ===== NAVIGATION =====
+const history = ['welcome'];
+let currentScreen = 'welcome';
+const tabScreens = ['dashboard','catalog','my-units','unit-detail','door-access','profile','notifications','support','payment-history','payment-methods','extend-rental','change-unit','add-unit','unit-detail-catalog','select-period','checkout'];
+const noTabScreens = ['welcome','login','otp','onboarding','payment-success','set-lock-code','admin-dashboard','admin-units','admin-user'];
+
+function showTabBar(screenId) {
+  const tb = document.getElementById('tab-bar');
+  if (noTabScreens.includes(screenId)) { tb.style.display='none'; return; }
+  tb.style.display='block';
+  document.querySelectorAll('.tab-item').forEach(t => {
+    const tab = t.dataset.tab;
+    if (tab === screenId || (screenId==='my-units' && tab==='dashboard') || (screenId==='unit-detail' && tab==='dashboard')) {
+      t.style.color = '#2563EB';
+    } else { t.style.color = '#6b7280'; }
+  });
+}
+
+function go(screenId, skipHistory) {
+  if (screenId === currentScreen) return;
+  const cur = document.getElementById('screen-' + currentScreen);
+  const next = document.getElementById('screen-' + screenId);
+  if (!next) return;
+  cur.className = 'screen slide-out-left';
+  next.className = 'screen slide-in-right';
+  setTimeout(() => { cur.className = 'screen'; next.className = 'screen active'; }, 300);
+  if (!skipHistory) history.push(currentScreen);
+  currentScreen = screenId;
+  showTabBar(screenId);
+  next.scrollTop = 0;
+  onScreenEnter(screenId);
+}
+
+function back() {
+  if (history.length === 0) return;
+  const prev = history.pop();
+  const cur = document.getElementById('screen-' + currentScreen);
+  const next = document.getElementById('screen-' + prev);
+  cur.className = 'screen slide-out-right';
+  next.className = 'screen slide-in-left';
+  setTimeout(() => { cur.className = 'screen'; next.className = 'screen active'; }, 300);
+  currentScreen = prev;
+  showTabBar(prev);
+  next.scrollTop = 0;
+  onScreenEnter(prev);
+}
+
+function goTab(screenId) {
+  if (screenId === currentScreen) return;
+  const cur = document.getElementById('screen-' + currentScreen);
+  const next = document.getElementById('screen-' + screenId);
+  if (!next) return;
+  cur.className = 'screen';
+  next.className = 'screen active';
+  history.length = 0;
+  history.push(screenId);
+  currentScreen = screenId;
+  showTabBar(screenId);
+  next.scrollTop = 0;
+  onScreenEnter(screenId);
+}
+
+// ===== SCREEN ENTER HOOKS =====
+function onScreenEnter(id) {
+  if (id === 'catalog') buildCatalog('catalog-grid');
+  if (id === 'add-unit') buildCatalog('add-unit-grid');
+  if (id === 'door-access') resetDoor();
+  if (id === 'otp') startOtpTimer();
+}
+
+// ===== PHONE MASK =====
+function formatPhone(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 10) v = v.slice(0, 10);
+  let f = '';
+  if (v.length > 0) f = '(' + v.substring(0,3);
+  if (v.length >= 3) f += ') ' + v.substring(3,6);
+  if (v.length >= 6) f += '-' + v.substring(6,8);
+  if (v.length >= 8) f += '-' + v.substring(8,10);
+  input.value = f;
+}
+
+// ===== OTP =====
+let otpTimerInterval;
+function otpInput(el, idx) {
+  el.value = el.value.replace(/\D/g, '').slice(0,1);
+  if (el.value && idx < 3) {
+    const boxes = el.parentElement.querySelectorAll('.otp-box');
+    boxes[idx+1].focus();
+  }
+  if (idx === 3 && el.value) {
+    setTimeout(() => go('onboarding'), 400);
+  }
+}
+function otpKey(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    const boxes = e.target.parentElement.querySelectorAll('.otp-box');
+    boxes[idx-1].focus();
+  }
+}
+function startOtpTimer() {
+  clearInterval(otpTimerInterval);
+  let s = 60;
+  const el = document.getElementById('otp-countdown');
+  const timerEl = document.getElementById('otp-timer');
+  const resendEl = document.getElementById('otp-resend');
+  timerEl.classList.remove('hidden'); resendEl.classList.add('hidden');
+  el.textContent = s;
+  otpTimerInterval = setInterval(() => {
+    s--;
+    el.textContent = s;
+    if (s <= 0) { clearInterval(otpTimerInterval); timerEl.classList.add('hidden'); resendEl.classList.remove('hidden'); }
+  }, 1000);
+}
+
+// ===== LOCK CODE INPUTS =====
+function lockInput(el, idx, group) {
+  el.value = el.value.replace(/\D/g, '').slice(0,1);
+  if (el.value) {
+    const parent = el.parentElement;
+    const boxes = parent.querySelectorAll('.otp-box');
+    if (idx < 3) boxes[idx+1].focus();
+  }
+}
+function lockKey(e, idx, group) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    const boxes = e.target.parentElement.querySelectorAll('.otp-box');
+    boxes[idx-1].focus();
+  }
+}
+
+// ===== ONBOARDING =====
+let onbStep = 0;
+function nextOnboarding() {
+  onbStep++;
+  if (onbStep > 2) { go('catalog'); return; }
+  document.querySelectorAll('.onb-slide').forEach((s,i) => s.classList.toggle('hidden', i !== onbStep));
+  const dots = document.getElementById('onb-dots').children;
+  for(let i=0;i<3;i++) dots[i].className = 'w-2.5 h-2.5 rounded-full ' + (i===onbStep?'bg-blue-600':'bg-gray-300');
+  if (onbStep === 2) document.getElementById('onb-next-btn').textContent = 'Начать';
+}
+
+// ===== CATALOG =====
+function buildCatalog(gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  catalogUnits.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm cursor-pointer' + (u.available ? '' : ' opacity-50');
+    card.onclick = () => { if(u.available) { selectedCatalogUnit=u; showCatalogDetail(u); go('unit-detail-catalog'); }};
+    card.innerHTML = `
+      <div class="h-24 flex items-center justify-center text-white font-bold text-lg" style="background:${u.color}">${u.size}</div>
+      <div class="p-3">
+        <p class="font-semibold text-gray-900 text-sm">${u.id} &middot; Зона ${u.zone}</p>
+        <p class="text-xs text-gray-500">${u.size} &middot; ${u.area} &middot; от ${u.price.toLocaleString('ru')} &#8381;/мес</p>
+        <span class="inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded-full ${u.available?'bg-green-100 text-green-700':'bg-gray-100 text-gray-500'}">${u.available?'Свободна':'Занята'}</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function filterCatalog(size, btn) {
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('catalog-grid');
+  grid.innerHTML = '';
+  const filtered = size==='all' ? catalogUnits : catalogUnits.filter(u => u.size === size);
+  filtered.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm cursor-pointer' + (u.available ? '' : ' opacity-50');
+    card.onclick = () => { if(u.available) { selectedCatalogUnit=u; showCatalogDetail(u); go('unit-detail-catalog'); }};
+    card.innerHTML = `
+      <div class="h-24 flex items-center justify-center text-white font-bold text-lg" style="background:${u.color}">${u.size}</div>
+      <div class="p-3">
+        <p class="font-semibold text-gray-900 text-sm">${u.id} &middot; Зона ${u.zone}</p>
+        <p class="text-xs text-gray-500">${u.size} &middot; ${u.area} &middot; от ${u.price.toLocaleString('ru')} &#8381;/мес</p>
+        <span class="inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded-full ${u.available?'bg-green-100 text-green-700':'bg-gray-100 text-gray-500'}">${u.available?'Свободна':'Занята'}</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ===== CATALOG UNIT DETAIL =====
+function showCatalogDetail(u) {
+  document.getElementById('udc-illustration').style.background = u.color;
+  document.getElementById('udc-illustration').textContent = u.size + ' — ' + u.area;
+  document.getElementById('udc-id').textContent = u.id;
+  document.getElementById('udc-desc').textContent = u.desc;
+  document.getElementById('udc-info').innerHTML = `
+    <div class="flex justify-between"><span class="text-gray-500">Зона</span><span class="font-medium">${u.zone} (${u.floor} этаж)</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Размер</span><span class="font-medium">${u.size}</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Площадь</span><span class="font-medium">${u.area}</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Высота</span><span class="font-medium">${u.height}</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Цена</span><span class="font-medium">${u.price.toLocaleString('ru')} &#8381;/мес</span></div>`;
+}
+function selectCatalogUnit() {
+  if (!selectedCatalogUnit) return;
+  showPeriodSelector(selectedCatalogUnit);
+  go('select-period');
+}
+
+// ===== PERIOD SELECTOR =====
+function showPeriodSelector(u) {
+  document.getElementById('sp-unit-info').textContent = 'Ячейка ' + u.id + ' \u00b7 ' + u.size + ' \u00b7 ' + u.area;
+  const periods = [
+    {m:1, discount:0, label:'1 месяц'},
+    {m:3, discount:0.05, label:'3 месяца', badge:null},
+    {m:6, discount:0.10, label:'6 месяцев', badge:'Популярный'},
+    {m:12, discount:0.15, label:'12 месяцев'},
+  ];
+  selectedPeriod = 6;
+  const container = document.getElementById('sp-periods');
+  container.innerHTML = '';
+  periods.forEach(p => {
+    const perMonth = Math.round(u.price * (1 - p.discount));
+    const total = perMonth * p.m;
+    const card = document.createElement('div');
+    card.className = 'period-card' + (p.m===6?' selected':'');
+    card.onclick = () => {
+      selectedPeriod = p.m;
+      container.querySelectorAll('.period-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('sp-total').textContent = total.toLocaleString('ru') + ' \u20bd за ' + p.label.toLowerCase();
+      document.getElementById('co-total').textContent = total.toLocaleString('ru') + ' \u20bd';
+      document.getElementById('co-pay-btn').textContent = 'Оплатить ' + total.toLocaleString('ru') + ' \u20bd';
+      document.getElementById('co-period').textContent = p.label;
+    };
+    card.innerHTML = `<div class="flex justify-between items-start">
+      <div><p class="font-semibold text-gray-900">${p.label}</p><p class="text-sm text-gray-500">${perMonth.toLocaleString('ru')} &#8381;/мес</p></div>
+      <div class="text-right"><p class="font-bold text-gray-900">${total.toLocaleString('ru')} &#8381;</p>
+      ${p.discount?'<p class="text-xs text-green-600 font-medium">-'+Math.round(p.discount*100)+'%</p>':''}
+      ${p.badge?'<span class="inline-block mt-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">'+p.badge+'</span>':''}</div></div>`;
+    container.appendChild(card);
+  });
+  const def = periods.find(p=>p.m===6);
+  const defTotal = Math.round(u.price*0.9)*6;
+  document.getElementById('sp-total').textContent = defTotal.toLocaleString('ru') + ' \u20bd за 6 месяцев';
+}
+
+// ===== MY UNIT DETAIL =====
+function goUnitDetail(unitId) {
+  const u = myUnits.find(x => x.id === unitId);
+  if (!u) return;
+  currentDetailUnit = u;
+  const isActive = u.status === 'active';
+  const badgeClass = isActive ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700';
+  const badgeText = isActive ? 'Активна' : 'Истекает';
+  const content = document.getElementById('ud-content');
+  content.innerHTML = `
+    <button onclick="back()" class="w-10 h-10 flex items-center justify-center -ml-2 mb-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="flex items-center gap-3 mb-4">
+      <h1 class="text-2xl font-bold text-gray-900">${u.id}</h1>
+      <span class="px-3 py-1 ${badgeClass} text-xs font-semibold rounded-full">${badgeText}</span>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-4 space-y-3 mb-4">
+      <div class="flex justify-between"><span class="text-gray-500">Зона</span><span class="font-medium">${u.zone} (${u.floor} этаж)</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Размер</span><span class="font-medium">${u.size} &middot; ${u.area}</span></div>
+      <div class="flex justify-between items-center"><span class="text-gray-500">Код замка</span>
+        <div class="flex items-center gap-2">
+          <span id="lock-display" class="font-mono font-medium text-lg tracking-widest">&bull;&bull;&bull;&bull;</span>
+          <button onclick="toggleLockCode('${u.lockCode}')" class="text-blue-600 flex items-center gap-1">
+            <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="text-xs">Показать</span>
+          </button>
+        </div>
+      </div>
+      <div class="text-xs text-gray-400 text-right -mt-1">Сохранён в приложении</div>
+      <div class="flex justify-between"><span class="text-gray-500">Оплачено до</span><span class="font-medium">${u.paidUntil}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Осталось</span><span class="font-medium">${u.daysLeft} дней</span></div>
+    </div>
+    <div class="space-y-2 mb-4">
+      <button onclick="showExtendRental('${u.id}')" class="w-full h-12 bg-blue-600 text-white font-semibold rounded-xl">Продлить аренду</button>
+      <button onclick="showChangeUnit('${u.id}')" class="w-full h-12 border-2 border-blue-600 text-blue-600 font-semibold rounded-xl">Сменить ячейку</button>
+      <button class="w-full text-red-500 text-sm font-medium p-2">Завершить аренду</button>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-4 mb-4">
+      <p class="text-sm text-gray-500">Последний платёж</p>
+      <p class="font-medium text-gray-900">10.03.2026, ${(u.price * 6 * 0.9).toLocaleString('ru')} &#8381;</p>
+      <button onclick="go('payment-history')" class="text-blue-600 text-sm font-medium mt-1">История платежей &rarr;</button>
+    </div>`;
+  go('unit-detail');
+}
+
+let lockVisible = false;
+function toggleLockCode(code) {
+  lockVisible = !lockVisible;
+  document.getElementById('lock-display').textContent = lockVisible ? code : '\u2022\u2022\u2022\u2022';
+}
+
+// ===== EXTEND RENTAL =====
+function showExtendRental(unitId) {
+  const u = myUnits.find(x => x.id === unitId);
+  if (!u) return;
+  document.getElementById('er-current').textContent = u.id + ' \u00b7 Оплачено до ' + u.paidUntil;
+  const periods = [
+    {m:1, discount:0, label:'+1 мес', endDate:'10.10.2026'},
+    {m:3, discount:0.05, label:'+3 мес', endDate:'10.12.2026'},
+    {m:6, discount:0.10, label:'+6 мес', endDate:'10.03.2027'},
+    {m:12, discount:0.15, label:'+12 мес', endDate:'10.09.2027'},
+  ];
+  const container = document.getElementById('er-periods');
+  container.innerHTML = '';
+  periods.forEach(p => {
+    const perMonth = Math.round(u.price * (1 - p.discount));
+    const total = perMonth * p.m;
+    const card = document.createElement('div');
+    card.className = 'period-card' + (p.m===6?' selected':'');
+    card.onclick = () => {
+      container.querySelectorAll('.period-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('er-total').textContent = total.toLocaleString('ru') + ' \u20bd';
+      document.getElementById('er-new-date').textContent = 'Новая дата окончания: ' + p.endDate;
+    };
+    card.innerHTML = `<div class="flex justify-between items-center">
+      <div><p class="font-semibold text-gray-900">${p.label}</p><p class="text-xs text-gray-500">до ${p.endDate}</p></div>
+      <div class="text-right"><p class="font-bold">${total.toLocaleString('ru')} &#8381;</p>
+      ${p.discount?'<p class="text-xs text-green-600">-'+Math.round(p.discount*100)+'%</p>':''}</div></div>`;
+    container.appendChild(card);
+  });
+  const defTotal = Math.round(u.price*0.9)*6;
+  document.getElementById('er-total').textContent = defTotal.toLocaleString('ru') + ' \u20bd';
+  document.getElementById('er-new-date').textContent = 'Новая дата окончания: 10.03.2027';
+  go('extend-rental');
+}
+
+// ===== CHANGE UNIT =====
+function showChangeUnit(unitId) {
+  const u = myUnits.find(x => x.id === unitId);
+  if (!u) return;
+  document.getElementById('cu-current').textContent = u.id + ' \u00b7 ' + u.size + ' \u00b7 ' + u.area;
+  document.getElementById('cu-comparison').classList.add('hidden');
+  go('change-unit');
+}
+function selectNewUnit(id, size, area, price) {
+  const u = currentDetailUnit;
+  document.getElementById('cu-old').textContent = u.id + ', ' + u.size + ', ' + u.price.toLocaleString('ru') + ' \u20bd/\u043c\u0435\u0441';
+  document.getElementById('cu-new').textContent = id + ', ' + size + ', ' + price.toLocaleString('ru') + ' \u20bd/\u043c\u0435\u0441';
+  const diff = (price - u.price) * u.daysLeft / 30;
+  document.getElementById('cu-diff').textContent = (diff > 0 ? '+' : '') + Math.round(diff).toLocaleString('ru') + ' \u20bd';
+  document.getElementById('cu-comparison').classList.remove('hidden');
+}
+
+// ===== DOOR ACCESS =====
+function resetDoor() {
+  lockVisible = false;
+  const btn = document.getElementById('door-main-btn');
+  btn.className = 'door-btn bg-white/20 border-4 border-white/40 mb-6 mx-auto';
+  document.getElementById('door-lock-icon').classList.remove('hidden');
+  document.getElementById('door-unlock-icon').classList.add('hidden');
+  document.getElementById('door-status').textContent = 'Нажмите для открытия';
+  document.getElementById('door-substatus').textContent = '';
+}
+function openDoor() {
+  const btn = document.getElementById('door-main-btn');
+  const status = document.getElementById('door-status');
+  const sub = document.getElementById('door-substatus');
+  // Step 1: connecting
+  btn.style.pointerEvents = 'none';
+  status.textContent = 'Подключение...';
+  sub.innerHTML = '<div style="width:24px;height:24px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block"></div>';
+  setTimeout(() => {
+    // Step 2: connected
+    sub.textContent = 'Bluetooth: подключено \u2713';
+    setTimeout(() => {
+      // Step 3: unlocked
+      document.getElementById('door-lock-icon').classList.add('hidden');
+      document.getElementById('door-unlock-icon').classList.remove('hidden');
+      btn.className = 'door-btn bg-green-500/30 border-4 border-green-400 mb-6 mx-auto pulse-green';
+      status.textContent = 'Дверь открыта!';
+      status.style.color = '#4ade80';
+      sub.textContent = '';
+      setTimeout(() => {
+        status.style.color = '';
+        btn.style.pointerEvents = '';
+        go('dashboard');
+      }, 3000);
+    }, 800);
+  }, 1500);
+}
+
+// ===== FAQ =====
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const icon = btn.querySelector('svg');
+  answer.classList.toggle('open');
+  icon.style.transform = answer.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+// ===== ADMIN ACCESS (hidden: triple-tap logo on welcome) =====
+// For demo: add ?admin to URL
+if (location.search.includes('admin')) {
+  setTimeout(() => go('admin-dashboard'), 100);
+}
+
+// Init catalog on load
+buildCatalog('catalog-grid');
+</script>
+</body>
+</html>
